@@ -1,0 +1,24 @@
+server:
+  address: 0.0.0.0
+  port: ${PORT:8082}
+
+spring:
+  application:
+    name: order-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/order_db}
+    username: ${DB_USERNAME:lpdr_user}
+    password: ${DB_PASSWORD:lpdr_password}
+  sql:
+    init:
+      mode: always
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+    open-in-view: false
+
+catalog-service:
+  url: ${CATALOG_SERVICE_URL:http://127.0.0.1:8081}

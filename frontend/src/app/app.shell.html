@@ -1,0 +1,20 @@
+<div class="app-frame">
+  <header class="topbar">
+    <a routerLink="/" class="brand-anchor">
+      <img src="logo-lpr-principal.png" alt="Logo La Puerta Del Risaralda" class="topbar-logo" />
+      <div>
+        <p class="brand-name">La Puerta Del Risaralda</p>
+        <p class="brand-subtitle">Pedidos con presencia y elegancia</p>
+      </div>
+    </a>
+
+    <button type="button" class="theme-toggle" (click)="toggleTheme()">
+      <span class="theme-toggle__label">Tema</span>
+      <span class="theme-toggle__icon">{{ isDarkTheme() ? 'Claro' : 'Oscuro' }}</span>
+    </button>
+  </header>
+
+  <main class="page-container">
+    <router-outlet />
+  </main>
+</div>

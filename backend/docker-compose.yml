@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: lpdr-postgres
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: lpdr_user
+      POSTGRES_PASSWORD: lpdr_password
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-db:/docker-entrypoint-initdb.d
+
+volumes:
+  postgres_data:

@@ -1,0 +1,104 @@
+:host {
+  display: block;
+}
+
+.app-frame {
+  min-height: 100vh;
+}
+
+.topbar {
+  align-items: center;
+  backdrop-filter: blur(18px);
+  background: var(--topbar-bg);
+  border-bottom: 1px solid var(--topbar-border);
+  display: flex;
+  justify-content: space-between;
+  left: 0;
+  padding: 16px 28px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.brand-anchor {
+  align-items: center;
+  color: inherit;
+  display: flex;
+  gap: 14px;
+  text-decoration: none;
+}
+
+.topbar-logo {
+  filter: drop-shadow(0 12px 30px var(--glow-shadow));
+  max-width: 76px;
+  width: 100%;
+}
+
+.brand-name,
+.brand-subtitle {
+  margin: 0;
+}
+
+.brand-name {
+  color: var(--text-primary);
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.brand-subtitle {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.theme-toggle {
+  align-items: center;
+  background: var(--toggle-bg);
+  border: 1px solid var(--toggle-border);
+  border-radius: 999px;
+  color: var(--text-primary);
+  cursor: pointer;
+  display: inline-flex;
+  gap: 8px;
+  padding: 6px 8px 6px 12px;
+}
+
+.theme-toggle__label {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.theme-toggle__icon {
+  align-items: center;
+  background: var(--toggle-pill-bg);
+  border-radius: 999px;
+  color: var(--toggle-pill-text);
+  display: inline-flex;
+  font-size: 0.76rem;
+  font-weight: 800;
+  justify-content: center;
+  min-width: 66px;
+  padding: 6px 10px;
+}
+
+.page-container {
+  position: relative;
+}
+
+@media (max-width: 760px) {
+  .topbar {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px 20px;
+  }
+
+  .theme-toggle {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

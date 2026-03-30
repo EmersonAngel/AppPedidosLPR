@@ -1,0 +1,258 @@
+<section class="shell">
+  <header class="hero panel">
+    <div class="hero-copy">
+      <img src="logo-lpr-principal.png" alt="Logo La Puerta Del Risaralda" class="brand-mark" />
+      <a routerLink="/" class="back">Volver</a>
+      <p class="eyebrow">Cliente</p>
+      <h1>Haz tu pedido</h1>
+      <p class="lead">
+        Revisa el menu disponible, arma el pedido y deja registrado el nombre del cliente para la entrega.
+      </p>
+    </div>
+    <div class="hero-actions">
+      <article class="mini-stat">
+        <span>{{ app.products().length }}</span>
+        <small>productos en menu</small>
+      </article>
+      <article class="mini-stat">
+        <span>{{ app.cart().length }}</span>
+        <small>productos elegidos</small>
+      </article>
+      <button type="button" class="ghost refresh" (click)="app.loadProducts()">Actualizar menu</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel">
+      <div class="panel-intro">
+        <div>
+          <p class="eyebrow">Paso 1</p>
+          <h2>Datos del pedido</h2>
+        </div>
+        <div class="status">{{ app.feedback() }}</div>
+      </div>
+
+      <label class="field">
+        <span>Nombre del cliente</span>
+        <input
+          type="text"
+          [ngModel]="app.customerName()"
+          (ngModelChange)="app.customerName.set($event)"
+          placeholder="Ej. Laura Gomez"
+        />
+      </label>
+
+      <div class="payment-block">
+        <div>
+          <p class="eyebrow">Paso 2</p>
+          <h3>Forma de pago</h3>
+          <p class="helper">
+            Si eliges efectivo, el administrador debe confirmar el pago. La transferencia Bancolombia queda preparada
+            para conectarse con la API oficial en la siguiente fase.
+          </p>
+        </div>
+
+        <div class="payment-options">
+          <button
+            type="button"
+            class="payment-option"
+            [class.active]="app.selectedPaymentMethod() === 'CASH'"
+            (click)="app.selectedPaymentMethod.set('CASH')"
+          >
+            <strong>Efectivo</strong>
+            <small>Se confirma desde el panel admin.</small>
+          </button>
+
+          <button
+            type="button"
+            class="payment-option"
+            [class.active]="app.selectedPaymentMethod() === 'BANCOLOMBIA_TRANSFER'"
+            (click)="app.selectedPaymentMethod.set('BANCOLOMBIA_TRANSFER')"
+          >
+            <strong>Transferencia Bancolombia</strong>
+            <small>Queda lista para enlazar la API bancaria.</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="products" *ngIf="!app.loadingProducts(); else loadingProducts">
+        <article class="product-card" *ngFor="let product of app.products()">
+          <div>
+            <div class="product-head">
+              <h3>{{ product.name }}</h3>
+              <span class="badge" [class.off]="!product.available">
+                {{ product.available ? 'Disponible' : 'Agotado' }}
+              </span>
+            </div>
+            <p>{{ product.description }}</p>
+            <small>Stock: {{ product.stockQuantity }}</small>
+          </div>
+          <div class="product-footer">
+            <strong>{{ product.price | currency: 'COP' : 'symbol' : '1.0-0' }}</strong>
+            <button type="button" (click)="app.addToCart(product)" [disabled]="!product.available">
+              Agregar
+            </button>
+          </div>
+        </article>
+      </div>
+
+      <ng-template #loadingProducts>
+        <p class="muted">Cargando productos...</p>
+      </ng-template>
+    </section>
+
+    <section class="panel waiting-panel" *ngIf="app.lastSubmittedOrder() as submittedOrder; else orderSummary">
+      <div class="panel-header">
+        <div>
+          <p class="eyebrow">Zona de espera</p>
+          <h2>Tu pedido fue enviado</h2>
+        </div>
+        <span class="summary-pill waiting">{{ submittedOrder.status === 'PENDING' ? 'En espera' : 'Entregado' }}</span>
+      </div>
+
+      <div class="waiting-card">
+        <p class="waiting-message">
+          Pedido #{{ submittedOrder.id }} a nombre de {{ submittedOrder.customerName }}.
+        </p>
+        <p class="waiting-note">
+          Estado actual:
+          <strong>{{ submittedOrder.status === 'PENDING' ? 'En espera de preparacion' : 'Entregado' }}</strong>
+        </p>
+        <p class="waiting-note">
+          Pago:
+          <strong>
+            {{
+              submittedOrder.paymentMethod === 'CASH'
+                ? submittedOrder.paymentStatus === 'CONFIRMED'
+                  ? 'Efectivo confirmado por admin'
+                  : 'Efectivo pendiente de confirmacion'
+                : 'Transferencia Bancolombia en preparacion'
+            }}
+          </strong>
+        </p>
+
+        <div class="cart-list compact">
+          <article class="cart-item" *ngFor="let item of submittedOrder.items">
+            <div>
+              <h3>{{ item.productName }}</h3>
+              <p>Cantidad: {{ item.quantity }}</p>
+            </div>
+            <div class="cart-actions">
+              <strong>{{ item.unitPrice * item.quantity | currency: 'COP' : 'symbol' : '1.0-0' }}</strong>
+            </div>
+          </article>
+        </div>
+
+        <div class="total-row">
+          <span>Total</span>
+          <strong>{{ submittedOrder.total | currency: 'COP' : 'symbol' : '1.0-0' }}</strong>
+        </div>
+      </div>
+
+      <div class="waiting-actions">
+        <button
+          type="button"
+          class="ghost"
+          (click)="app.refreshSubmittedOrderStatus()"
+          [disabled]="app.loadingSubmittedOrder()"
+        >
+          {{ app.loadingSubmittedOrder() ? 'Actualizando...' : 'Actualizar estado' }}
+        </button>
+        <button type="button" class="primary" (click)="app.clearSubmittedOrder()">Hacer otro pedido</button>
+      </div>
+    </section>
+
+    <ng-template #orderSummary>
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Paso 3</p>
+            <h2>Resumen</h2>
+          </div>
+          <span class="summary-pill">{{ app.cart().length }} items</span>
+        </div>
+
+        <div class="cart-empty" *ngIf="!app.cart().length; else cartTable">
+          Aun no has agregado productos al pedido.
+        </div>
+
+        <ng-template #cartTable>
+          <div class="cart-list">
+            <article class="cart-item" *ngFor="let item of app.cart()">
+              <div>
+                <h3>{{ item.name }}</h3>
+                <p>Cantidad: {{ item.quantity }}</p>
+              </div>
+              <div class="cart-actions">
+                <strong>{{ item.price * item.quantity | currency: 'COP' : 'symbol' : '1.0-0' }}</strong>
+                <button type="button" class="ghost" (click)="app.removeFromCart(item.id)">Quitar</button>
+              </div>
+            </article>
+          </div>
+        </ng-template>
+
+        <div class="total-row">
+          <span>Total</span>
+          <strong>{{ app.total() | currency: 'COP' : 'symbol' : '1.0-0' }}</strong>
+        </div>
+
+        <p class="checkout-note">
+          Cuando confirmes, el pedido quedara disponible para el administrador con el nombre del cliente y la forma de
+          pago seleccionada.
+        </p>
+
+        <button type="button" class="primary wide" (click)="app.submitOrder()" [disabled]="app.submittingOrder()">
+          {{ app.submittingOrder() ? 'Guardando pedido...' : 'Confirmar pedido' }}
+        </button>
+      </section>
+    </ng-template>
+  </main>
+
+  <section class="panel history-panel" *ngIf="app.customerName().trim() || app.lastSubmittedOrder()">
+    <div class="panel-header">
+      <div>
+        <p class="eyebrow">Pedidos en espera</p>
+        <h2>
+          {{
+            app.lastSubmittedOrder()?.customerName
+              ? 'Pedidos a nombre de ' + app.lastSubmittedOrder()?.customerName
+              : 'Pedidos a nombre de ' + app.customerName()
+          }}
+        </h2>
+      </div>
+      <span class="summary-pill">{{ app.pendingOrdersForActiveCustomer().length }} pendientes</span>
+    </div>
+
+    <div class="history-empty" *ngIf="!app.pendingOrdersForActiveCustomer().length">
+      Aun no hay pedidos en espera registrados con ese nombre.
+    </div>
+
+    <div class="history-list" *ngIf="app.pendingOrdersForActiveCustomer().length">
+      <article class="history-card" *ngFor="let order of app.pendingOrdersForActiveCustomer()">
+        <div class="history-head">
+          <div>
+            <h3>Pedido #{{ order.id }}</h3>
+            <p>{{ order.createdAt | date: 'medium' }}</p>
+          </div>
+          <span class="summary-pill waiting">En espera</span>
+        </div>
+        <p class="history-copy">
+          {{
+            order.orderSource === 'ADMIN_DESK'
+              ? 'Registrado verbalmente por el administrador.'
+              : 'Registrado directamente por el cliente.'
+          }}
+        </p>
+        <p class="history-copy">
+          {{
+            order.paymentMethod === 'CASH'
+              ? order.paymentStatus === 'CONFIRMED'
+                ? 'Pago en efectivo confirmado.'
+                : 'Pago en efectivo pendiente de confirmacion.'
+              : 'Transferencia Bancolombia en proceso de integracion.'
+          }}
+        </p>
+      </article>
+    </div>
+  </section>
+</section>

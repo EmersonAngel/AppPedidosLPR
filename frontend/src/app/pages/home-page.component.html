@@ -1,0 +1,66 @@
+<section class="shell">
+  <header class="hero">
+    <div class="hero-copy">
+      <img src="logo-lpr-principal.png" alt="Logo La Puerta Del Risaralda" class="brand-mark" />
+      <p class="eyebrow">La Puerta Del Risaralda</p>
+      <h1>Bienvenido a la plataforma de pedidos</h1>
+      <p class="lead">
+        Organizamos la aplicacion en dos recorridos simples: uno para tomar pedidos y otro para
+        gestionarlos hasta la entrega.
+      </p>
+      <div class="hero-actions">
+        <a routerLink="/cliente" class="button-link primary">Entrar como cliente</a>
+        <a routerLink="/admin" class="button-link ghost">Entrar como administrador</a>
+      </div>
+    </div>
+
+    <aside class="hero-panel">
+      <h2>Como funciona</h2>
+      <div class="flow-list">
+        <article>
+          <span>1</span>
+          <div>
+            <h3>Cliente</h3>
+            <p>Selecciona productos, define cantidades y registra el nombre para la entrega.</p>
+          </div>
+        </article>
+        <article>
+          <span>2</span>
+          <div>
+            <h3>Sistema</h3>
+            <p>Solo deja pedir productos disponibles y guarda el pedido en espera.</p>
+          </div>
+        </article>
+        <article>
+          <span>3</span>
+          <div>
+            <h3>Administrador</h3>
+            <p>Consulta pedidos pendientes, actualiza el estado y confirma la entrega.</p>
+          </div>
+        </article>
+      </div>
+    </aside>
+  </header>
+
+  <section class="cards">
+    <a routerLink="/cliente" class="card">
+      <div class="card-top">
+        <p class="eyebrow">Cliente</p>
+        <span class="pill">Pedidos</span>
+      </div>
+      <h2>Hacer un pedido</h2>
+      <p>Menu visible, carrito resumido y confirmacion rapida para cada cliente.</p>
+      <strong>Ideal para ventas desde mostrador o por llamada.</strong>
+    </a>
+
+    <a routerLink="/admin" class="card admin">
+      <div class="card-top">
+        <p class="eyebrow">Administrador</p>
+        <span class="pill">Control</span>
+      </div>
+      <h2>Gestionar pedidos</h2>
+      <p>Vista separada para revisar pedidos, refrescar la cola y marcar entregas.</p>
+      <strong>Protegido con contrasena de acceso.</strong>
+    </a>
+  </section>
+</section>

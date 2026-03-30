@@ -1,0 +1,106 @@
+:root {
+  --page-bg:
+    radial-gradient(circle at top left, rgba(251, 191, 36, 0.28), transparent 32%),
+    radial-gradient(circle at 82% 12%, rgba(217, 119, 6, 0.14), transparent 28%),
+    linear-gradient(180deg, #fff8ee 0%, #f2e8d7 100%);
+  --surface-bg: rgba(255, 252, 247, 0.84);
+  --surface-emphasis: linear-gradient(180deg, rgba(255, 247, 237, 0.98) 0%, rgba(255, 236, 212, 0.92) 100%);
+  --surface-strong: #fffdf8;
+  --surface-soft: #faf0e2;
+  --surface-tint: #fff6eb;
+  --surface-border: rgba(154, 52, 18, 0.12);
+  --shadow-color: rgba(95, 51, 26, 0.1);
+  --text-primary: #241a13;
+  --text-secondary: #5f4837;
+  --text-muted: #7d6552;
+  --accent: #9a3412;
+  --accent-strong: #7c2d12;
+  --accent-soft: #f9ede1;
+  --accent-contrast: #fff;
+  --pill-bg: #f9ede1;
+  --pill-text: #8a3412;
+  --success-bg: #dcfce7;
+  --success-text: #166534;
+  --danger-bg: #fee2e2;
+  --danger-text: #991b1b;
+  --info-bg: #dbeafe;
+  --info-text: #1d4ed8;
+  --input-bg: #fffdf9;
+  --input-border: #e7d8c7;
+  --topbar-bg: rgba(255, 249, 242, 0.74);
+  --topbar-border: rgba(154, 52, 18, 0.12);
+  --toggle-bg: rgba(255, 255, 255, 0.8);
+  --toggle-border: rgba(154, 52, 18, 0.14);
+  --toggle-pill-bg: #9a3412;
+  --toggle-pill-text: #fff;
+  --glow-shadow: rgba(217, 119, 6, 0.24);
+}
+
+body[data-theme='dark'] {
+  --page-bg:
+    radial-gradient(circle at top left, rgba(251, 191, 36, 0.08), transparent 32%),
+    radial-gradient(circle at 82% 12%, rgba(244, 114, 182, 0.16), transparent 28%),
+    linear-gradient(180deg, #0f1117 0%, #171a24 46%, #0e1016 100%);
+  --surface-bg: rgba(20, 24, 35, 0.82);
+  --surface-emphasis: linear-gradient(180deg, rgba(31, 36, 52, 0.94) 0%, rgba(23, 26, 39, 0.98) 100%);
+  --surface-strong: rgba(16, 21, 31, 0.96);
+  --surface-soft: rgba(33, 39, 56, 0.9);
+  --surface-tint: rgba(28, 33, 47, 0.92);
+  --surface-border: rgba(244, 181, 90, 0.18);
+  --shadow-color: rgba(0, 0, 0, 0.34);
+  --text-primary: #f8f4ee;
+  --text-secondary: #d5c5b4;
+  --text-muted: #a89a8d;
+  --accent: #f0b35b;
+  --accent-strong: #ffd8a1;
+  --accent-soft: rgba(240, 179, 91, 0.14);
+  --accent-contrast: #16130f;
+  --pill-bg: rgba(240, 179, 91, 0.14);
+  --pill-text: #ffd8a1;
+  --success-bg: rgba(74, 222, 128, 0.16);
+  --success-text: #86efac;
+  --danger-bg: rgba(248, 113, 113, 0.16);
+  --danger-text: #fca5a5;
+  --info-bg: rgba(96, 165, 250, 0.18);
+  --info-text: #93c5fd;
+  --input-bg: rgba(15, 19, 30, 0.95);
+  --input-border: rgba(240, 179, 91, 0.18);
+  --topbar-bg: rgba(11, 14, 22, 0.72);
+  --topbar-border: rgba(240, 179, 91, 0.14);
+  --toggle-bg: rgba(22, 28, 40, 0.88);
+  --toggle-border: rgba(240, 179, 91, 0.18);
+  --toggle-pill-bg: #f0b35b;
+  --toggle-pill-text: #17120d;
+  --glow-shadow: rgba(240, 179, 91, 0.18);
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background: var(--page-bg);
+  color: var(--text-primary);
+  transition: background 240ms ease, color 240ms ease;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body,
+button,
+input {
+  font-family: "Segoe UI", sans-serif;
+}
+
+button,
+input {
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+
+a {
+  color: inherit;
+}

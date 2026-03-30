@@ -1,0 +1,258 @@
+<section class="shell">
+  <header class="hero panel">
+    <div>
+      <img src="logo-lpr-principal.png" alt="Logo La Puerta Del Risaralda" class="brand-mark" />
+      <a routerLink="/" class="back">Volver</a>
+      <p class="eyebrow">Administrador</p>
+      <h1>Gestion de pedidos</h1>
+      <p class="lead">
+        Revisa la cola de pedidos, identifica los que siguen pendientes y confirma las entregas.
+      </p>
+    </div>
+    <div class="hero-side">
+      <article class="mini-stat">
+        <span>{{ app.orders().length }}</span>
+        <small>pedidos cargados</small>
+      </article>
+      <article class="mini-stat">
+        <span>{{ app.loadingOrders() ? '...' : 'OK' }}</span>
+        <small>estado de sincronizacion</small>
+      </article>
+    </div>
+  </header>
+
+  <section class="panel login" *ngIf="!accessGranted(); else adminContent">
+    <div class="login-copy">
+      <p class="eyebrow">Acceso seguro</p>
+      <h2>Entrar como administrador</h2>
+      <p>Usa la contrasena configurada para abrir el panel operativo de pedidos.</p>
+    </div>
+    <div class="login-form">
+      <label class="field">
+        <span>Contrasena</span>
+        <input
+          type="password"
+          [ngModel]="password()"
+          (ngModelChange)="password.set($event)"
+          placeholder="Ingresa la contrasena"
+        />
+      </label>
+      <div class="error" *ngIf="error()">{{ error() }}</div>
+      <button type="button" class="primary" (click)="unlockAdmin()">Entrar como admin</button>
+    </div>
+  </section>
+
+  <ng-template #adminContent>
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <p class="eyebrow">Panel operativo</p>
+          <h2>Pedidos registrados</h2>
+          <p class="status">{{ app.adminFeedback() }}</p>
+        </div>
+        <div class="actions">
+          <button type="button" class="ghost" (click)="app.loadProducts()">Menu</button>
+          <button type="button" class="ghost" (click)="app.loadOrders()">Actualizar</button>
+          <button type="button" class="ghost" (click)="logout()">Salir</button>
+        </div>
+      </div>
+
+      <div *ngIf="app.loadingOrders()" class="muted">Cargando pedidos...</div>
+
+      <div class="admin-layout" *ngIf="!app.loadingOrders()">
+        <section class="subpanel">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">Registro verbal</p>
+              <h3>Pedido tomado por el administrador</h3>
+              <p class="muted">
+                Usa esta zona cuando el cliente te haga el pedido verbalmente y quieras dejarlo registrado.
+              </p>
+            </div>
+            <span class="summary-pill">{{ verbalCart().length }} productos</span>
+          </div>
+
+          <label class="field">
+            <span>Nombre del cliente</span>
+            <input
+              type="text"
+              [ngModel]="verbalCustomerName()"
+              (ngModelChange)="verbalCustomerName.set($event)"
+              placeholder="Nombre para registrar el pedido verbal"
+            />
+          </label>
+
+          <div class="catalog-list">
+            <article class="catalog-card" *ngFor="let product of app.products()">
+              <div>
+                <h4>{{ product.name }}</h4>
+                <p>{{ product.description }}</p>
+                <small>Stock: {{ product.stockQuantity }}</small>
+              </div>
+              <div class="catalog-actions">
+                <strong>{{ product.price | currency: 'COP' : 'symbol' : '1.0-0' }}</strong>
+                <button type="button" class="ghost" (click)="addProduct(product)" [disabled]="!product.available">
+                  {{ product.available ? 'Agregar' : 'Agotado' }}
+                </button>
+              </div>
+            </article>
+          </div>
+
+          <div class="cart-empty" *ngIf="!verbalCart().length">Aun no has agregado productos al pedido verbal.</div>
+
+          <div class="draft-list" *ngIf="verbalCart().length">
+            <article class="draft-item" *ngFor="let item of verbalCart()">
+              <div>
+                <h4>{{ item.name }}</h4>
+                <p>Cantidad: {{ item.quantity }}</p>
+              </div>
+              <div class="catalog-actions">
+                <strong>{{ item.price * item.quantity | currency: 'COP' : 'symbol' : '1.0-0' }}</strong>
+                <button type="button" class="ghost" (click)="removeProduct(item.id)">Quitar</button>
+              </div>
+            </article>
+          </div>
+
+          <div class="order-footer verbal-footer">
+            <div>
+              <small>Total del pedido verbal</small>
+              <strong>{{ verbalTotal() | currency: 'COP' : 'symbol' : '1.0-0' }}</strong>
+            </div>
+            <button type="button" class="primary" (click)="registerVerbalOrder()">Registrar pedido verbal</button>
+          </div>
+        </section>
+
+        <section class="subpanel">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">Pedidos del cliente</p>
+              <h3>Pedidos hechos desde la app</h3>
+              <p class="muted">
+                Aqui confirmas pagos en efectivo, revisas transferencias y cierras la entrega del pedido.
+              </p>
+            </div>
+            <span class="summary-pill">{{ pendingClientOrders().length }} pedidos</span>
+          </div>
+
+          <div class="orders">
+            <article class="order-card" *ngFor="let order of pendingClientOrders()">
+              <div class="order-head">
+                <div>
+                  <h3>Pedido #{{ order.id }} - {{ order.customerName }}</h3>
+                  <p>{{ order.createdAt | date: 'medium' }}</p>
+                </div>
+                <span class="badge" [class.delivered]="order.status === 'DELIVERED'">
+                  {{ order.status === 'PENDING' ? 'En espera' : 'Entregado' }}
+                </span>
+              </div>
+
+              <ul class="order-items">
+                <li *ngFor="let item of order.items">
+                  {{ item.productName }} x {{ item.quantity }}
+                </li>
+              </ul>
+
+              <div class="meta-grid">
+                <div class="meta-card">
+                  <small>Forma de pago</small>
+                  <strong>{{ order.paymentMethod === 'CASH' ? 'Efectivo' : 'Transferencia Bancolombia' }}</strong>
+                </div>
+                <div class="meta-card">
+                  <small>Estado del pago</small>
+                  <strong>{{ paymentStatusLabel(order.paymentStatus) }}</strong>
+                </div>
+              </div>
+
+              <div class="order-footer">
+                <div>
+                  <small>Total del pedido</small>
+                  <strong>{{ order.total | currency: 'COP' : 'symbol' : '1.0-0' }}</strong>
+                </div>
+                <div class="actions compact">
+                  <button
+                    type="button"
+                    class="ghost"
+                    (click)="app.confirmCashPayment(order.id)"
+                    [disabled]="order.paymentMethod !== 'CASH' || order.paymentStatus === 'CONFIRMED'"
+                  >
+                    {{
+                      order.paymentMethod !== 'CASH'
+                        ? 'Transferencia'
+                        : order.paymentStatus === 'CONFIRMED'
+                          ? 'Efectivo confirmado'
+                          : 'Confirmar efectivo'
+                    }}
+                  </button>
+                  <button
+                    type="button"
+                    class="primary"
+                    (click)="app.markDelivered(order.id)"
+                    [disabled]="order.status === 'DELIVERED'"
+                  >
+                    {{ order.status === 'DELIVERED' ? 'Ya entregado' : 'Marcar entregado' }}
+                  </button>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="subpanel verbal-orders">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">Historial verbal</p>
+              <h3>Pedidos creados por admin</h3>
+            </div>
+            <span class="summary-pill">{{ verbalOrders().length }} pedidos</span>
+          </div>
+
+          <div class="orders">
+            <article class="order-card" *ngFor="let order of verbalOrders()">
+              <div class="order-head">
+                <div>
+                  <h3>Pedido #{{ order.id }} - {{ order.customerName }}</h3>
+                  <p>{{ order.createdAt | date: 'medium' }}</p>
+                </div>
+                <span class="badge" [class.delivered]="order.status === 'DELIVERED'">
+                  {{ order.status === 'PENDING' ? 'En espera' : 'Entregado' }}
+                </span>
+              </div>
+
+              <ul class="order-items">
+                <li *ngFor="let item of order.items">
+                  {{ item.productName }} x {{ item.quantity }}
+                </li>
+              </ul>
+
+              <div class="meta-grid">
+                <div class="meta-card">
+                  <small>Origen</small>
+                  <strong>Tomado verbalmente</strong>
+                </div>
+                <div class="meta-card">
+                  <small>Pago</small>
+                  <strong>Efectivo confirmado</strong>
+                </div>
+              </div>
+
+              <div class="order-footer">
+                <div>
+                  <small>Total del pedido</small>
+                  <strong>{{ order.total | currency: 'COP' : 'symbol' : '1.0-0' }}</strong>
+                </div>
+                <button
+                  type="button"
+                  class="primary"
+                  (click)="app.markDelivered(order.id)"
+                  [disabled]="order.status === 'DELIVERED'"
+                >
+                  {{ order.status === 'DELIVERED' ? 'Ya entregado' : 'Marcar entregado' }}
+                </button>
+              </div>
+            </article>
+          </div>
+        </section>
+      </div>
+    </section>
+  </ng-template>
+</section>

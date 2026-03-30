@@ -1,0 +1,18 @@
+server:
+  address: 0.0.0.0
+  port: ${PORT:8081}
+
+spring:
+  application:
+    name: catalog-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/catalog_db}
+    username: ${DB_USERNAME:lpdr_user}
+    password: ${DB_PASSWORD:lpdr_password}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+    open-in-view: false
